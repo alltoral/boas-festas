@@ -427,7 +427,6 @@ const POOL=[
  {k:'Chaveiro',t:'Chaveiro do Maurício',x:'O Maurício em versão chaveiro, com chifrinho de rena.',img:'img/ch-mauricio.webp'},
  {k:'Receita',t:'Fondue de micro-ondas',x:'A receita que não pode faltar aqui em casa. Pronta em dois minutinhos.',img:'img/p09-fondue.webp',w:'rec',r:'fondue'},
  {k:'Música',t:'Playlist de Natal',x:'As músicas que tocam aqui em casa em dezembro.',link:'https://open.spotify.com/playlist/4yOsJmSoARDdTIOnUQKNWQ',act:'Ouvir no Spotify',img:'img/p11-playlist.webp'},
- {k:'Imagem',t:'Papel de parede',x:'Nós quatro em veludo para a tela do seu celular.',img:'img/p05-papel-de-parede.jpg?v=2',full:true,dl:'img/p05-papel-de-parede.jpg?v=2',dlname:'papel-de-parede-natal.jpg',act:'Baixar papel de parede'},
  {k:'Vídeo',t:'Recado em vídeo',x:'Um recadinho do Maurício e do Fernando, direto do sofá.',vid:'vid/recado.mp4',poster:'vid/recado-poster.jpg',img:'vid/recado-poster.jpg',sound:true,act:'Ouvir com som'},
  {k:'Memória',t:'Nossa primeira foto',x:'A primeira foto do Lucas Toral com o Lucas Neon. Foi aqui que a nossa história começou.',img:'img/p13-moldura-foto.webp'},
  {k:'Para colorir',t:'Desenho para colorir',x:'Nós quatro em traço, prontinhos para imprimir e pintar.',img:'img/p06-colorir.jpg',full:true,dl:'img/p06-colorir.jpg',dlname:'desenho-para-colorir.jpg',act:'Baixar para imprimir'},
@@ -446,6 +445,7 @@ const POOL=[
  {k:'Raspadinha',t:'Presente surpresa',x:'Uma raspadinha mágica. O que tem embaixo, só o dedo descobre.',img:'img/p24-surpresa.webp',w:'raspa'},
  {k:'Postal',t:'Postal animado',x:'Um cartão do Maurício para você mandar para quem você ama.',vid:'vid/postal-mauricio.mp4',poster:'vid/postal-mauricio-poster.jpg',img:'img/p08-postal.webp',dl:'vid/postal-mauricio.mp4',dlname:'postal-de-natal-mauricio.mp4',act:'Baixar o postal'}
 ];
+const FIRST={k:'Para imprimir',t:'Calendário de dezembro',x:'Nós quatro montando a árvore, num calendário para pendurar e contar os dias com a gente.',img:'img/p05-calendario.webp',full:true,dl:'img/calendario-dezembro.jpg',dlname:'calendario-dezembro-2026.jpg',act:'Baixar para imprimir'};
 const FINAL={k:'Surpresa final',t:'Feliz Natal!',x:'Obrigado por abrir cada portinha com a gente. Que o seu Natal seja cheio de abraços.',img:'img/p25-natal.webp',vid:'vid/natal.mp4',poster:'vid/natal-poster.jpg'};
 
 const shape={1:'b',13:'b',25:'b',4:'t',9:'t',16:'t',21:'t',6:'w',19:'w'};
@@ -476,7 +476,7 @@ function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math
 function order(){let a=hashStr(seedStr())||1;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   const idx=POOL.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx}
 let ORDER=order();
-const giftFor=d=>d===25?FINAL:POOL[ORDER[d-1]];
+const giftFor=d=>d===25?FINAL:d===1?FIRST:POOL[ORDER[d-2]];
 let opened=[];try{opened=JSON.parse(store.get('advento-abertas')||'[]')}catch(e){}
 const saveOpened=()=>store.set('advento-abertas',JSON.stringify(opened));
 
