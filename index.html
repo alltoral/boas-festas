@@ -113,6 +113,8 @@ body.locked{overflow:hidden;height:100svh}
 .cdn span{display:grid;justify-items:center;gap:6px;min-width:clamp(58px,7vw,78px);padding:12px 8px 10px;border:1px solid rgba(216,173,91,.45);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.12))}
 .cdn b{font-family:"Gloock",serif;font-weight:400;font-size:clamp(28px,3.4vw,40px);line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
 .cdn i{font-style:normal;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--cream);opacity:.8}
+.lembra{display:inline-flex;align-items:center;gap:8px;text-decoration:none;margin-top:8px}
+.lembra-n{font-size:12px;color:var(--cream);opacity:.75}
 .cd[hidden],.cd .cdd[hidden]{display:none}
 .cal-head .love{font-size:15px;line-height:1.65;color:var(--white)}
 .cal-head .love+p{font-size:14px;opacity:.85}
@@ -349,7 +351,7 @@ footer .foot-sig{font-size:clamp(28px,3.2vw,40px);line-height:1.1;color:var(--go
     <h2 class="serif">Calendário do Advento</h2>
     <p class="love">Lembra quando dezembro era pura expectativa? Fizemos 25 portinhas para trazer essa magia de volta: uma surpresa por dia, até o Natal.</p>
     <p id="when"></p>
-    <div class="cd" id="cd" hidden><span class="script" id="cdt">falta pouquinho para a próxima portinha</span><div class="cdn"><span class="cdd"><b id="cdD">0</b><i>dias</i></span><span><b id="cdH">00</b><i>horas</i></span><span><b id="cdM">00</b><i>min</i></span><span><b id="cdS">00</b><i>seg</i></span></div></div>
+    <div class="cd" id="cd" hidden><span class="script" id="cdt">falta pouquinho para a próxima portinha</span><div class="cdn"><span class="cdd"><b id="cdD">0</b><i>dias</i></span><span><b id="cdH">00</b><i>horas</i></span><span><b id="cdM">00</b><i>min</i></span><span><b id="cdS">00</b><i>seg</i></span></div><a class="btn ghost lembra" href="lembrete.ics" download="lembrete-portinhas.ics">🔔 Me lembrar todo dia</a><small class="lembra-n">Um alarme às 9h na sua agenda, até o Natal.</small></div>
     <div class="prev brace" id="prevbar" hidden>Prévia: tudo liberado <button id="prevoff" type="button">Sair</button></div>
     <!-- REMOVER ANTES DE ENVIAR: botão de teste -->
   </div>
