@@ -650,21 +650,55 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeGift()});
 // stories
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 function wrap(ctx,text,x,y,maxW,lh){const ws=text.split(' ');let line='';for(const w of ws){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;line=w}else line=t}ctx.fillText(line,x,y);return y}
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function sparkle(x,cx,cy,s,col){x.save();x.fillStyle=col;x.beginPath();x.moveTo(cx,cy-s);x.quadraticCurveTo(cx,cy,cx+s,cy);x.quadraticCurveTo(cx,cy,cx,cy+s);x.quadraticCurveTo(cx,cy,cx-s,cy);x.quadraticCurveTo(cx,cy,cx,cy-s);x.fill();x.restore()}
+function sparkles(x,W,H,n,col,seed){let a=seed;const r=()=>{a=(a*16807)%2147483647;return a/2147483647};for(let i=0;i<n;i++){x.globalAlpha=.35+r()*.6;sparkle(x,r()*W,r()*H,4+r()*14,col)}x.globalAlpha=1}
+function tag(x,W,y,light){x.save();x.font='600 26px Manrope, sans-serif';const t='desenvolvido por @all.toral';const tw=x.measureText(t).width+64;rr(x,(W-tw)/2,y-40,tw,60,30);x.fillStyle=light?'rgba(140,21,32,.08)':'rgba(255,255,255,.08)';x.fill();x.lineWidth=2;x.strokeStyle=light?'#b8913f':'#d8ad5b';x.stroke();x.fillStyle=light?'#8c1520':'#f6dc9a';x.textAlign='center';x.fillText(t,W/2,y-1);x.restore()}
+
+// A: polaroid em fundo creme
+async function stA(G,D){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#f7efe2';x.fillRect(0,0,W,H);const gr=x.createRadialGradient(W/2,H*.45,100,W/2,H*.45,H*.75);gr.addColorStop(0,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(180,140,100,.18)');x.fillStyle=gr;x.fillRect(0,0,W,H);
+ sparkles(x,W,H,40,'#c9a258',7);
+ x.textAlign='center';x.fillStyle='#8c1520';x.font='600 28px Manrope, sans-serif';x.fillText('{ PORTINHA DO DIA }',W/2,230);
+ x.font='400 170px "Pinyon Script", cursive';x.fillText(`dia ${D}`,W/2,400);
+ x.save();x.translate(W/2,960);x.rotate(-0.035);const pw=760,ph=880;x.shadowColor='rgba(60,20,10,.28)';x.shadowBlur=50;x.shadowOffsetY=24;x.fillStyle='#fffdf8';x.fillRect(-pw/2,-ph/2,pw,ph);x.shadowColor='transparent';
+ x.fillStyle='#8c1520';x.fillRect(-pw/2+40,-ph/2+40,pw-80,pw-80);
+ try{const im=await loadImg(G.img||'img/presente.webp');const b=pw-80,sc=Math.min(b/im.width,b/im.height)*.92;x.drawImage(im,-im.width*sc/2,-ph/2+40+(b-im.height*sc)/2,im.width*sc,im.height*sc)}catch(e){}
+ x.fillStyle='#3c1418';x.font='400 66px "Pinyon Script", cursive';x.fillText(G.t,0,ph/2-62);
+ x.fillStyle='rgba(216,173,91,.75)';x.rotate(.05);x.fillRect(-90,-ph/2-26,180,52);x.restore();
+ x.fillStyle='#5a2a2e';x.font='500 36px Manrope, sans-serif';wrap(x,G.x,W/2,1490,780,48);
+ tag(x,W,1690,true);return c}
+
+// B: postal vermelho com número dourado gigante e selo de cera
+async function stB(G,D){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#a3141f');gr.addColorStop(1,'#5a0710');x.fillStyle=gr;x.fillRect(0,0,W,H);
+ sparkles(x,W,H,70,'#f6dc9a',3);
+ x.strokeStyle='#d8ad5b';x.lineWidth=3;x.strokeRect(60,60,W-120,H-120);x.lineWidth=1.5;x.strokeRect(78,78,W-156,H-156);
+ x.textAlign='center';
+ try{const im=await loadImg(G.img||'img/presente.webp');const bw=780,bh=780,sc=Math.min(bw/im.width,bh/im.height);x.save();x.shadowColor='rgba(25,0,3,.55)';x.shadowBlur=60;x.shadowOffsetY=30;x.drawImage(im,(W-im.width*sc)/2,420+(bh-im.height*sc)/2,im.width*sc,im.height*sc);x.restore()}catch(e){}
+ x.fillStyle='#f6dc9a';x.font='600 28px Manrope, sans-serif';x.fillText(`{ ${D} DE DEZEMBRO }`,W/2,250);
+ x.fillStyle='#fbf6ee';x.font='400 84px Gloock, serif';x.fillText('Abri a minha',W/2,345);
+ x.font='400 104px "Pinyon Script", cursive';let y=wrap(x,G.t,W/2,1330,800,110);
+ x.fillStyle='#efe4cc';x.font='500 36px Manrope, sans-serif';wrap(x,G.x,W/2,y+80,760,50);
+ try{const s=await loadImg('img/selo.webp');x.save();x.translate(W-200,215);x.rotate(.18);x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=20;x.drawImage(s,-95,-95,190,190);x.restore()}catch(e){}
+ tag(x,W,1690,false);return c}
+
+// C: janela em arco, fundo verde veludo
+async function stC(G,D){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const gr=x.createRadialGradient(W/2,H*.4,80,W/2,H*.45,H*.8);gr.addColorStop(0,'#1d6a3f');gr.addColorStop(1,'#08271a');x.fillStyle=gr;x.fillRect(0,0,W,H);
+ sparkles(x,W,H,60,'#f6dc9a',11);
+ const aw=720,ah=900,ax=(W-aw)/2,ay=300;const arch=()=>{x.beginPath();x.moveTo(ax,ay+ah);x.lineTo(ax,ay+aw/2);x.arc(W/2,ay+aw/2,aw/2,Math.PI,0);x.lineTo(ax+aw,ay+ah);x.closePath()};
+ x.save();arch();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=60;x.shadowOffsetY=20;const ig=x.createRadialGradient(W/2,ay+ah*.5,40,W/2,ay+ah*.5,ah*.7);ig.addColorStop(0,'#c3202c');ig.addColorStop(1,'#6a0710');x.fillStyle=ig;x.fill();x.restore();
+ x.save();arch();x.clip();try{const im=await loadImg(G.img||'img/presente.webp');const b=aw*.92,sc=Math.min(b/im.width,(ah*.8)/im.height);x.drawImage(im,(W-im.width*sc)/2,ay+ah*.18+(ah*.8-im.height*sc)/2,im.width*sc,im.height*sc)}catch(e){}x.restore();
+ arch();x.lineWidth=10;x.strokeStyle='#d8ad5b';x.stroke();x.lineWidth=2;x.strokeStyle='rgba(246,220,154,.6)';x.save();x.translate(0,0);x.beginPath();x.moveTo(ax-22,ay+ah+22);x.lineTo(ax-22,ay+aw/2);x.arc(W/2,ay+aw/2,aw/2+22,Math.PI,0);x.lineTo(ax+aw+22,ay+ah+22);x.closePath();x.stroke();x.restore();
+ x.textAlign='center';x.fillStyle='#d8ad5b';x.beginPath();x.arc(W/2,ay-10,58,0,Math.PI*2);x.fill();x.fillStyle='#4a050c';x.font='400 64px Gloock, serif';x.fillText(String(D),W/2,ay+12);
+ x.fillStyle='#f6dc9a';x.font='600 28px Manrope, sans-serif';x.fillText('{ ABRI A PORTINHA }',W/2,190);
+ x.fillStyle='#fbf6ee';x.font='400 100px "Pinyon Script", cursive';let y=wrap(x,G.t,W/2,1340,820,106);
+ x.fillStyle='#e4efe6';x.font='500 36px Manrope, sans-serif';wrap(x,G.x,W/2,y+76,760,50);
+ tag(x,W,1690,false);return c}
 async function storyBlob(d){
-  const g=giftFor(d),W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  try{await document.fonts.load('200px Gloock');await document.fonts.load('90px "Pinyon Script"');await document.fonts.load('600 34px Manrope')}catch(e){}
-  const gr=x.createRadialGradient(W*.3,H*.15,50,W*.5,H*.5,H*.8);gr.addColorStop(0,'#c3202c');gr.addColorStop(.6,'#8e0e19');gr.addColorStop(1,'#4a050c');x.fillStyle=gr;x.fillRect(0,0,W,H);
-  try{await document.fonts.load('50px "Pinyon Script"')}catch(e){}
-  try{const im=await loadImg(g.img||'img/presente.webp');const bw=700,bh=760,iy=440,sc=Math.min(bw/im.width,bh/im.height),dw=im.width*sc,dh=im.height*sc;x.save();x.shadowColor='rgba(25,0,3,.55)';x.shadowBlur=60;x.shadowOffsetY=30;x.drawImage(im,(W-dw)/2,iy+(bh-dh)/2,dw,dh);x.restore()}catch(e){}
-  x.fillStyle='#fbf6ee';x.textAlign='center';
-  x.font='600 30px Manrope, sans-serif';x.fillText('{ MEU CALENDÁRIO DO ADVENTO }',W/2,265);
-  x.font='400 112px Gloock, Georgia, serif';x.fillText(`Dia ${d}`,W/2,390);
-  x.font='400 100px "Pinyon Script", cursive';let y=wrap(x,g.t,W/2,1330,720,108);
-  x.font='500 36px Manrope, sans-serif';x.fillStyle='#efe4cc';wrap(x,g.x,W/2,y+80,700,50);
-  x.fillStyle='#f6dc9a';x.font='600 22px Manrope, sans-serif';x.fillText('{ COM AMOR }',W/2,1630);
-  {const nm='Lucas Toral, Lucas Neon, Fernando e Maurício';let fz=46;do{x.font=`400 ${fz}px "Pinyon Script", cursive`;fz-=2}while(x.measureText(nm).width>640&&fz>20);x.fillText(nm,W/2,1688);}
-  x.fillStyle='#fbf6ee';x.font='400 34px Gloock, Georgia, serif';x.fillText('20 { —— } 26',W/2,1742);
-  try{const fr=await loadImg('img/moldura-stories.webp');x.drawImage(fr,0,0,W,H)}catch(e){}
+  const g=giftFor(d);try{await document.fonts.load('100px Gloock');await document.fonts.load('100px "Pinyon Script"');await document.fonts.load('600 30px Manrope');await document.fonts.load('500 36px Manrope')}catch(e){}
+  const fns=[stA,stB,stC],c=await fns[(d+hashStr(seedStr()))%3](g,d);
   return await new Promise(ok=>c.toBlob(ok,'image/png'));
 }
 document.getElementById('bact').onclick=async e=>{const a=e.currentTarget;
