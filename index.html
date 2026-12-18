@@ -463,7 +463,8 @@ const obj=d=>`<g style="--g:${cols[d%3]}"><use href="#${objs[d%3]}" width="120" 
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const spToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const key=d=>YEAR+"-12-"+String(d).padStart(2,'0');
-let preview=location.hash==="#previa";
+let rec=location.hash==="#gravar";
+let preview=location.hash==="#previa"||rec;
 
 // sorteio por pessoa: link #para-nome, ou uma semente guardada neste aparelho
 let memSeed=null;
@@ -479,8 +480,8 @@ function order(){let a=hashStr(seedStr())||1;const rnd=()=>{a|=0;a=a+0x6D2B79F5|
   const idx=POOL.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx}
 let ORDER=order();
 const giftFor=d=>d===25?FINAL:d===1?FIRST:POOL[ORDER[d-2]];
-let opened=[];try{opened=JSON.parse(store.get('advento-abertas')||'[]')}catch(e){}
-const saveOpened=()=>store.set('advento-abertas',JSON.stringify(opened));
+let opened=[];if(!rec)try{opened=JSON.parse(store.get('advento-abertas')||'[]')}catch(e){}
+const saveOpened=()=>{if(!rec)store.set('advento-abertas',JSON.stringify(opened))};
 
 const board=document.getElementById('board');
 const filler=(k,src)=>`<div class="fill" style="${pos(k)}" aria-hidden="true"><img src="${src}" alt="" loading="lazy"></div>`;
@@ -494,9 +495,10 @@ function render(){
     h+=`<button class="${cls}" style="${pos(d)}" data-d="${d}" type="button" aria-label="Dia ${d}${avail?'':', ainda fechado'}"><span class="hole"><i class="stub l"></i><i class="stub r"></i><span class="o oa"><span><b>${d}</b><i>ABERTA</i></span></span><span class="o ob"><svg viewBox="0 0 120 140"><use href="#star" width="120" height="140" style="--g:url(#vy)"/></svg></span><span class="o oc">${isOpen?`<img src="${(giftFor(d).img||'img/presente.webp')}" alt="">`:''}</span><span class="o od"><img src="img/selo.webp" alt="" loading="lazy"><b>${d}</b></span></span><span class="leaf"><span class="bk"></span><span class="f">${inner}</span></span></button>`;
   }
   board.innerHTML=h;
-  document.getElementById('prevbar').hidden=!preview;{const po=document.getElementById('prevon');if(po)po.hidden=preview;}
+  document.getElementById('prevbar').hidden=!preview||rec;{const po=document.getElementById('prevon');if(po)po.hidden=preview;}
   const w=document.getElementById('when');
-  if(preview) w.textContent="Você está vendo todas as portinhas, como se já fosse Natal.";
+  if(rec) w.textContent="Todas as portinhas estão abertas. Feliz Natal!";
+  else if(preview) w.textContent="Você está vendo todas as portinhas, como se já fosse Natal.";
   else if(today<key(1)){w.textContent="A primeira portinha abre em 1º de dezembro, à meia-noite."}
   else if(today>key(DAYS)) w.textContent="Todas as portinhas estão abertas. Feliz Natal!";
   else w.textContent="Uma portinha nova abre a cada dia, à meia-noite no horário de Brasília.";
@@ -724,7 +726,7 @@ document.getElementById('bshare').onclick=async()=>{
 
 document.getElementById('prevon')&&(document.getElementById('prevon').onclick=()=>{preview=true;render();document.getElementById('board').scrollIntoView({behavior:'smooth',block:'start'})});
 document.getElementById('prevoff').onclick=()=>{preview=false;history.replaceState(null,'',location.pathname+location.search);render()};
-addEventListener('hashchange',()=>{preview=location.hash==="#previa";ORDER=order();render()});
+addEventListener('hashchange',()=>{const r=location.hash==="#gravar";if(r&&!rec)opened=[];rec=r;preview=location.hash==="#previa"||rec;ORDER=order();render()});
 setInterval(()=>{if(modal.hidden)render()},60000);
 
 
